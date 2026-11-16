@@ -1,0 +1,7 @@
+# Install PyTorch separately first (see README, Step 2), then:
+gymnasium>=1.0
+ale-py>=0.10
+numpy
+matplotlib
+opencv-python-headless
+stable-baselines3   # optional: only used by an optional sanity check

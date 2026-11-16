@@ -1,0 +1,11 @@
+{
+  "mse": 0.0001026801601256011,
+  "mse_copy_last_frame": 0.00023475730631616898,
+  "mse_changed_pixels": 0.0032859254578346438,
+  "mse_changed_pixels_copy_last": 0.023564015596569326,
+  "reward_accuracy": 0.9985,
+  "reward_precision": 0.9375,
+  "reward_recall": 1.0,
+  "psnr_db": 39.885134627351995,
+  "train_seconds": 1026.8293640613556
+}
