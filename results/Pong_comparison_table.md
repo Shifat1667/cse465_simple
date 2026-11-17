@@ -1,5 +1,5 @@
-| Method                           | Seeds   |   Real interactions |   Final score (mean) | Final score (std over seeds)   | Best checkpoint (mean)   | Mean score over 10000-50000 steps   | Training time (min)   |
+| Method                           | Seeds   |   Real interactions |   Final score (mean) | Final score (std over seeds)   | Best checkpoint (mean)   | Mean score over 10000-30000 steps   | Training time (min)   |
 |:---------------------------------|:--------|--------------------:|---------------------:|:-------------------------------|:-------------------------|:------------------------------------|:----------------------|
-| Model-free PPO                   | 1       |               50000 |               -19.2  | 0.00                           | -19.20                   | -20.20                              | 1.9                   |
-| SimPLe-lite (PPO in World Model) | 1       |               50000 |               -20.2  | 0.00                           | -20.00                   | -20.55                              | 46.2                  |
+| Model-free PPO                   | 1       |               30000 |               -20.4  | 0.00                           | -20.20                   | -20.45                              | 1.3                   |
+| SimPLe-lite (PPO in World Model) | 1       |               30000 |               -20.6  | 0.00                           | -20.20                   | -20.50                              | 57.7                  |
 | Random policy                    | -       |                   0 |               -20.64 | -                              | -                        | -                                   | -                     |
