@@ -1,0 +1,8 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+
+# Training artifacts (logs, not results)
+results/training.log
