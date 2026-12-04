@@ -6,10 +6,19 @@ Default game: **Pong**.
 
 ## Team
 
-| Name | Student ID |
-|---|---|
-| Foysal Hasan Shifat | 2222347042 |
-| Marzia Hossain | 2222465642 |
+| Name | Student ID | GitHub |
+|---|---|---|
+| Foysal Hasan Shifat | 2222347042 | [@Shifat1667](https://github.com/Shifat1667) |
+| Marzia Hossain | 2222465642 | [@Marziaoeshe](https://github.com/Marziaoeshe) |
+
+<p>
+  <a href="https://github.com/Shifat1667"><img src="https://github.com/Shifat1667.png" width="80" alt="Foysal Hasan Shifat" /></a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/Marziaoeshe"><img src="https://github.com/Marziaoeshe.png" width="80" alt="Marzia Hossain" /></a>
+</p>
+
+Both authors contributed to the implementation, experiments, analysis, and final report.
+See [`CONTRIBUTORS.md`](CONTRIBUTORS.md) for details.
 
 **Research question:** can a *small* neural-network World Model help an agent learn Atari
 more sample-efficiently than normal model-free PPO, given the *same number of real game
