@@ -1,7 +1,15 @@
-# SimPLe-lite: Model-Based Reinforcement Learning for Atari (CSE465 project)
+# Model-Based Reinforcement Learning for Atari Using SimPLe
 
-A small-scale, CPU-friendly version of **"Model-Based Reinforcement Learning for Atari"
-(Kaiser et al., ICLR 2020)**. Default game: **Pong**.
+**CSE465 project · SimPLe-lite** — a small-scale, CPU-friendly version of
+**"Model-Based Reinforcement Learning for Atari" (Kaiser et al., ICLR 2020)**.
+Default game: **Pong**.
+
+## Team
+
+| Name | Student ID |
+|---|---|
+| Foysal Hasan Shifat | 2222347042 |
+| Marzia Hossain | 2222465642 |
 
 **Research question:** can a *small* neural-network World Model help an agent learn Atari
 more sample-efficiently than normal model-free PPO, given the *same number of real game
@@ -308,3 +316,19 @@ failure cases)  5. Experimental setup (budget, seeds, hyper-parameters from `con
 it help, imagined-vs-real gap, compounding error  8. Limitations & future work (bigger
 model, LSTM stochastic latent, more iterations, more games)  9. References (Kaiser et al. 2020;
 Schulman et al. 2017 PPO).
+
+## 10. How this repository meets the project proposal
+
+| Proposal deliverable | Where it is |
+|---|---|
+| 1. Working small-scale SimPLe implementation | 8 driver scripts (`01`–`08`) + `src/` modules; the `smoke` preset runs end to end |
+| 2. Trained model predicting next frame and reward | `models/Pong_worldmodel.pt`; 712,388 parameters; metrics in §6 |
+| 3. PPO agent trained in the learned model | `05_train_simple.py` → `models/Pong_simple_policy_seed0.pt` |
+| 4. Comparison with model-free PPO | `06_train_baseline_ppo.py`; both arms use the same `src/ppo.py` and hyper-parameters |
+| 5. Score and sample-efficiency at equal real interactions | `results/Pong_comparison_table.md` — 30,000 steps per arm |
+| 6. Graphs and analysis | `results/Pong_learning_curves.png`, `Pong_wm_quality.png`, `Pong_wm_error_over_iterations.png`, plus the report PDF |
+| 7. Source code and final report | this repository + `CSE465_SimPLe-lite_Report.pdf` |
+
+Deliverable 5 is reported honestly but is the weakest of the seven: one seed, one game,
+and no measurable improvement over the baseline. See §6 and the report's Section 9 for
+what would be needed to make the sample-efficiency claim.

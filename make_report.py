@@ -28,10 +28,13 @@ from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable, Frame,
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "CSE465_SimPLe-lite_Report.pdf")
 
-AUTHOR = "Faysal Hasan Shifat"
+AUTHOR = "Foysal Hasan Shifat"
+COAUTHOR = "Marzia Hossain"
+AUTHOR_ID = "2222347042"
+COAUTHOR_ID = "2222465642"
 PROJECT = "SimPLe-lite"
 COURSE = "CSE465  ·  Machine Learning Project"
-DATE = "November 2026"
+DATE = "December 2026"
 
 # ------------------------------------------------------------------ palette
 NAVY = HexColor("#12314F")
@@ -143,7 +146,7 @@ def on_body(c: canvas.Canvas, doc):
     c.line(ML, 16.2 * mm, PW - MR, 16.2 * mm)
     c.setFont("Segoe", 7.3)
     c.setFillColor(MUTED)
-    c.drawString(ML, 11.8 * mm, f"{AUTHOR}  ·  {DATE}")
+    c.drawString(ML, 11.8 * mm, f"{AUTHOR}  ·  {COAUTHOR}  ·  {DATE}")
     c.restoreState()
 
 
@@ -159,6 +162,7 @@ def on_cover(c: canvas.Canvas, doc):
     txt.setFillColor(HexColor("#8FB3D4"))
     txt.setCharSpace(1.9)
     txt.textOut(COURSE.upper())
+    txt.setCharSpace(0)
     c.drawText(txt)
 
     c.setFillColor(WHITE)
@@ -167,7 +171,7 @@ def on_cover(c: canvas.Canvas, doc):
 
     c.setFillColor(HexColor("#D8E4EF"))
     c.setFont("Segoe", 11.4)
-    c.drawString(ML, PH - 50.5 * mm, "A CPU-scale World Model for Atari")
+    c.drawString(ML, PH - 50.5 * mm, "Model-Based Reinforcement Learning for Atari Using SimPLe")
     c.setFillColor(HexColor("#A8C2D8"))
     c.setFont("Segoe", 10.2)
     c.drawString(ML, PH - 57.0 * mm, "Implementation status, experimental evidence and publication assessment")
@@ -178,7 +182,7 @@ def on_cover(c: canvas.Canvas, doc):
     c.setFont("Segoe", 7.4)
     c.setFillColor(HexColor("#7E93A6"))
     c.drawString(ML, 19 * mm, "Model-based reinforcement learning for Atari")
-    c.drawRightString(PW - MR, 19 * mm, "cse465_simple · 6da1b2d")
+    c.drawRightString(PW - MR, 19 * mm, "cse465_simple · main")
     c.restoreState()
 
 
@@ -407,8 +411,8 @@ def build_story(tocmap, results_dir):
         ("Status", "Pipeline complete and end-to-end functional. Core hypothesis not "
                    "confirmed at this scale. <b>Not yet publishable at a peer-reviewed "
                    "ML venue.</b>"),
-        ("Author", AUTHOR),
-        ("Repository", "cse465_simple  ·  commit 6da1b2d"),
+        ("Team", f"{AUTHOR} ({AUTHOR_ID})<br/>{COAUTHOR} ({COAUTHOR_ID})"),
+        ("Repository", "cse465_simple  ·  main branch"),
     ]))
 
     st.append(Spacer(1, 20 * mm))
@@ -1104,7 +1108,7 @@ def build_story(tocmap, results_dir):
         ["07_compare_results.py", "Learning curves and the comparison table"],
         ["results/", "Logs, figures, metric JSON — the source of every number here"],
     ], widths=[58 * mm, CW - 58 * mm], right_from=99,
-        caption="Table 10. Repository layout at commit 6da1b2d.")
+        caption="Table 10. Repository layout.")
 
     # ============================== APPENDIX C ==============================
     h1(st, "apxc", "C", "Metric Definitions", tocmap)
@@ -1152,7 +1156,7 @@ def build_story(tocmap, results_dir):
 
     st.append(Spacer(1, 8 * mm))
     st.append(HRFlowable(width="100%", thickness=0.5, color=RULE, spaceAfter=4))
-    st.append(P("Report generated from the repository at commit 6da1b2d. Training metrics, "
+    st.append(P("Report generated from the repository on the main branch. Training metrics, "
                 "scores and dataset counts are read from <font name='Mono' size='7.6'>results/"
                 "</font> and <font name='Mono' size='7.6'>data/</font>; no value was estimated "
                 "or edited.", S["note"]))
@@ -1163,8 +1167,8 @@ def build(path, tocmap):
     doc = BaseDocTemplate(
         path, pagesize=A4,
         leftMargin=ML, rightMargin=MR, topMargin=MT, bottomMargin=MB,
-        title="SimPLe-lite — Status and Publication Assessment",
-        author=AUTHOR,
+        title="Model-Based Reinforcement Learning for Atari Using SimPLe",
+        author=f"{AUTHOR}, {COAUTHOR}",
         subject="CSE465 model-based reinforcement learning project",
         creator="reportlab",
     )
