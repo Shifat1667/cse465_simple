@@ -7,6 +7,13 @@ A small-scale, CPU-friendly version of **"Model-Based Reinforcement Learning for
 more sample-efficiently than normal model-free PPO, given the *same number of real game
 interactions*?
 
+> **Project status (December 2026).** The pipeline is complete and all artefacts in
+> `results/` were produced by the scripts here. The experiment itself is **one seed** at a
+> **30,000-step, 3-iteration** budget (`--budget 30000 --iterations 3`). The `standard`
+> preset defaults to 50,000 steps / 5 iterations, but that run has **not** been made.
+> Phase 9 (seeds 1–2) is still outstanding. See §6 for the measured numbers and §7 for the
+> limitations.
+
 ---------------------------------------------------------------------------------------
 
 ## 1. The idea in plain language
@@ -68,7 +75,7 @@ cse465_simple/
 
 ## 3. Installation (Phase 2)
 
-Use Python **3.10 – 3.12** (tested here with Python 3.13, PyTorch 2.15, Gymnasium 1.4,
+Use Python **3.10 – 3.13** (this run used Python 3.13.17, PyTorch 2.15.0+cpu, Gymnasium 1.4.0,
 ale-py 0.12). Open a terminal in the project folder:
 
 ```bash
@@ -153,13 +160,17 @@ python 06_train_baseline_ppo.py --game Pong --preset standard --seed 0
 ```
 Writes `results/Pong_baseline_seed0.csv`.
 
-### Phase 9 – more seeds (important!)
+### Phase 9 – more seeds (important, not yet done in this repository)
 One run proves little – RL is noisy. Repeat with seeds 1 and 2 for **both** scripts:
 ```bash
 python 05_train_simple.py --preset standard --seed 1
 python 06_train_baseline_ppo.py --preset standard --seed 1
 ```
 (`02_collect_data.py` is only needed once; script 05 collects its own random data for other seeds.)
+
+**Status: only seed 0 is checked in.** The results in §6 are therefore a single-seed
+run and cannot separate a method effect from initialisation noise. Running seeds 1–2 is
+the highest-value remaining work.
 
 ### Phase 10 – graphs and tables
 ```bash
@@ -186,44 +197,60 @@ Measured on a 2-core CPU, no GPU (a typical laptop is similar or faster):
   want `full` with several seeds, a free Google Colab GPU is a sensible option.
 * Any value can be overridden, e.g. `--budget 30000 --iterations 4 --horizon 16`.
 
-## 6. Results from my own test run (Pong, 1 seed, `standard` preset, 50,000 real steps)
+> **Which budget do the checked-in results use?** The results in §6 were produced with
+> `--budget 30000 --iterations 3`, overriding the `standard` preset (50,000 / 5). On this
+> machine that took ≈ 57.7 min for SimPLe-lite and ≈ 1.3 min for the baseline. `config.py`
+> still defines `standard` as 50,000; the two are not the same run.
 
-These are the actual logs produced by the scripts (`results/` folder). **Your numbers will
-differ** – re-run, preferably with 3 seeds, and use *your* numbers in the report.
+## 6. Results from the run in this repository (Pong, 1 seed, 30,000 real steps)
+
+These are the actual logs under `results/`. The run used
+`--preset standard --budget 30000 --iterations 3`, i.e. it overrides the preset's
+default 50,000 / 5. **Your numbers will differ** – re-run, preferably with 3 seeds, and
+use *your own* numbers.
+
+Two caveats to keep in view:
+* this is **one seed**, so it cannot separate a method effect from initialisation noise;
+* each checkpoint is **5 evaluation games**, and Pong scores are integers from −21 to +21.
 
 **World Model quality (held-out games, 90 / 10 episode split).**
-* One-step prediction error on the ball/paddle pixels was about 7x lower than the trivial
-  "copy the last frame" guess (changed-pixel MSE 0.0033 vs 0.0236).
-* Reward prediction (−1/0/+1), one step ahead: precision ≈ 0.90–1.0, recall ≈ 0.97–1.0
-  (the dataset contains only a handful of +1 rewards, so the +1 class is poorly tested).
-* Imagining many steps in a row: error on game objects stays below the copy-last-frame
-  guess for 50 steps, but the *picture* shows paddles/ball blurring after ≈ 10–15 steps.
-  Hence imagination horizon 16. When the model imagines 50 steps, it matches the real
-  timing of rewards only ≈ 29 % of the time.
+* Changed-pixel MSE **0.0033 vs 0.0236** for copy-last-frame: **7.2× better** on the
+  ball/paddle pixels. All-pixel MSE is 0.000103 vs 0.000235 (2.3×); PSNR 39.9 dB.
+* Reward prediction (−1/0/+1), one step ahead: precision **0.94**, recall **1.00**,
+  accuracy **99.85 %**. The dataset contains only 4 positive rewards, so the +1 class is
+  effectively untested.
+* Imagining many steps in a row: object error grows from 0.0063 at step 1 to 0.0241 at
+  step 50, and the margin over copy-last-frame falls from **2.7× to 1.3×**. Open-loop
+  reward recall over 50 steps is **28.6 %**. This is why the imagination horizon is 16.
 
-**Agent performance (average score over 5 real games; Pong ranges from −21 to +21):**
+**Agent performance (mean score over 5 real games per checkpoint):**
 
-| Method | Real interactions | Score at 10k | 30k | 50k | Training time |
+| Method | Real interactions | Score at 10k | 20k | 30k | Training time |
 |---|---|---|---|---|---|
-| Random policy | 0 | −20.6 | | | |
-| Model-free PPO | 50,000 | −20.0 | −20.2 | −19.2 | ≈ 3 min |
-| SimPLe-lite (PPO in World Model) | 50,000 | −21.0 | −20.0 | −20.2 | ≈ 46 min |
+| Random policy | 0 | −20.64 (11 games) | | | |
+| Model-free PPO | 30,000 | −20.4 | −20.4 | −20.4 | ≈ 1.3 min |
+| SimPLe-lite (PPO in World Model) | 30,000 | −21.0 | −20.2 | −20.6 | ≈ 57.7 min |
 
-**Honest interpretation:** at 50,000 real steps *neither* method has learned to play Pong
-(both are near the random score of ≈ −20.6; the differences are within the noise of 5 evaluation
-games and 1 seed). So this run gives **no evidence that the small World Model improves sample
-efficiency on Pong**, and it costs ~15x more wall-clock time. The World Model itself works
-(see above), but the agent trained in imagination did not become better in the real game.
+**Honest interpretation:** at 30,000 real steps *neither* method has learned to play Pong
+– both sit on the random-policy floor (≈ −20.6), and the 0.2-point gap at 30k is well
+inside the noise of 5 evaluation games. The model-based arm also costs **≈ 44× more
+wall-clock time** (57.7 vs 1.3 min). So this run gives **no evidence that the small World
+Model improves sample efficiency on Pong**, and it is not powered to show a difference
+either way. The World Model itself does work (7.2× better than copy-last-frame on moving
+pixels), but the agent trained in imagination did not become better in the real game.
+
 Likely reasons: (a) the random data holds only ~4 scoring events, so early imagined games
-barely contain "hit the ball" situations; (b) imagination is faithful for only ~10-15 steps;
-(c) 5 iterations / 60 PPO updates per iteration is far smaller than the paper's; (d) Pong
-needs a very precise ball model, which is hard at 64x64 with a 0.7M-parameter network.
-That is a legitimate finding for a small-scale replication. Ideas to try if you want a
-stronger signal: `--preset full`, more PPO updates per iteration (`--ppo_updates 150`),
-more World Model training, 3+ seeds, or another game (`--game Freeway`).
+barely contain "hit the ball" situations; (b) imagination is faithful for only ~10–15
+steps, and reward recall over 50 steps is 29 %; (c) 3 iterations is far smaller than the
+paper's 15; (d) Pong needs a very precise ball model, which is hard at 64×64 with a
+0.7M-parameter network. That is a legitimate finding for a small-scale replication.
 
-*Other games:* `Freeway` and `Breakout` were only **smoke-tested** (the pipeline runs end to
-end); I did not run full experiments on them.
+Ideas for a stronger signal: run **seeds 1 and 2** (Phase 9), switch to
+`--game Freeway` (dense rewards and real headroom at this budget), sweep `--horizon`, or
+use `--preset full`.
+
+*Other games:* `Freeway` and `Breakout` were only **smoke-tested** (the pipeline runs end
+to end); no full experiments were run on them.
 
 ## 7. Design choices and honest limitations (write these in your report)
 
@@ -232,7 +259,7 @@ end); I did not run full experiments on them.
 | 210×160 RGB frames, 256-way pixel softmax | **64×64 grey** frames, regression loss | 20× cheaper; the Pong ball is only ~1 pixel |
 | Large video model (~tens of M params) | **0.7 M-param conv U-Net** | CPU budget; less accurate predictions |
 | Stochastic model: discrete latent bits + LSTM prior | Optional (`--stochastic`) discrete latent with a feed-forward prior, **no LSTM** | simpler; Pong with no sticky actions is almost deterministic |
-| 15 iterations, 100K real steps | 5 iterations, 50K (preset `standard`) | laptop time |
+| 15 iterations, 100K real steps | 3 iterations, 30K in the reported run (preset `standard` is 5 / 50K) | laptop time |
 | Imagined rollouts of 50 steps from real frames | Same idea, but **16 steps** (`--horizon`) | our smaller model stays faithful for ~10-15 steps, then objects blur (see figure) |
 | Rainbow/PPO baselines from other papers | Our own PPO baseline with identical network and settings | cleaner comparison |
 | Many seeds | 3 seeds recommended | still small; report mean ± std |
@@ -254,8 +281,10 @@ Known limitations you should state honestly:
    (see `Pong_wm_quality.png`). The agent can learn to *exploit* model mistakes ("reward
    hacking") and score well in imagination but not in the real game. The imagined return
    printed in script 05 versus the real score shows this gap.
-3. **Small budgets and few seeds.** A result of "no significant difference" or even "the
-   baseline wins" is a legitimate finding; report whatever you measure. Never edit numbers.
+3. **Small budgets and few seeds.** The checked-in results are **one seed** at 30,000
+   steps and 5 evaluation games per checkpoint; seeds 1–2 were not run. A result of "no
+   significant difference" or even "the baseline wins" is a legitimate finding; report
+   whatever you measure. Never edit numbers.
 4. Frame-skip 4, no sticky actions and a deterministic start make the game simpler than the
    paper's setting.
 5. Evaluation uses 5 games per checkpoint; Pong scores are noisy.
