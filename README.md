@@ -326,8 +326,13 @@ Schulman et al. 2017 PPO).
 | 3. PPO agent trained in the learned model | `05_train_simple.py` → `models/Pong_simple_policy_seed0.pt` |
 | 4. Comparison with model-free PPO | `06_train_baseline_ppo.py`; both arms use the same `src/ppo.py` and hyper-parameters |
 | 5. Score and sample-efficiency at equal real interactions | `results/Pong_comparison_table.md` — 30,000 steps per arm |
-| 6. Graphs and analysis | `results/Pong_learning_curves.png`, `Pong_wm_quality.png`, `Pong_wm_error_over_iterations.png`, plus the report PDF |
-| 7. Source code and final report | this repository + `CSE465_SimPLe-lite_Report.pdf` |
+| 6. Graphs and analysis | `results/Pong_learning_curves.png`, `Pong_wm_quality.png`, `Pong_wm_error_over_iterations.png`, plus the final report |
+| 7. Source code and final report | this repository + `CSE465_Final_Report.pdf` (and the editable `CSE465_Final_Report.docx`) |
+
+The final formal report is `CSE465_Final_Report.pdf`. It is generated from
+`make_final_report.py` (the Word document) and `make_final_report_pdf.py` (the PDF,
+built directly with ReportLab so it never needs Microsoft Word). The earlier
+assessment-style PDF is kept as `CSE465_SimPLe-lite_Report.pdf`.
 
 Deliverable 5 is reported honestly but is the weakest of the seven: one seed, one game,
 and no measurable improvement over the baseline. See §6 and the report's Section 9 for
